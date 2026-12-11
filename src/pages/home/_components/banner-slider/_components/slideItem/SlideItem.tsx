@@ -1,6 +1,5 @@
 import { Link } from "react-router";
 import { ChevronLeft } from "lucide-react";
-import { IMAGE_BASE } from "@/apis/apiInstance";
 import type { ISlide } from "@/services/slide_services/slideServices";
 
 export default function SlideItem({ slide }: { slide: ISlide }) {
@@ -9,7 +8,7 @@ export default function SlideItem({ slide }: { slide: ISlide }) {
   return (
     <div className="relative w-full h-36 xs:h-44 sm:h-64 md:h-[420px] flex-shrink-0">
       <img
-        src={`${IMAGE_BASE}/${slide.picture}`}
+        src={`${slide.picture}`}
         alt={slide.pictureAlt}
         title={slide.pictureTitle}
         className="w-full h-full object-cover"
