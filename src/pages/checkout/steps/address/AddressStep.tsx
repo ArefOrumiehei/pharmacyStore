@@ -33,6 +33,7 @@ export default function AddressStep() {
 
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [formState, setFormState] = useState<FormState>({ type: "hidden" });
+    const [addressesInitialized, setAddressesInitialized] = useState(false);
 
     // ── On mount: sync guest cart first, then fetch addresses ─────────────────
     // syncGuestCart is safe to call always:
@@ -42,30 +43,30 @@ export default function AddressStep() {
         const init = async () => {
             await syncGuestCart();
             await fetchUserAddresses();
+            setAddressesInitialized(true);
         };
         init();
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
+    
     const addresses = userAddresses ?? [];
     const hasAddresses = addresses.length > 0;
 
     // Auto-select first address once loaded
     useEffect(() => {
-        if (!loading.addresses && hasAddresses && selectedId === null) {
+        if (addressesInitialized && hasAddresses && selectedId === null) {
             setSelectedId(addresses[0].id);
         }
-    }, [loading.addresses, hasAddresses]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [addressesInitialized, hasAddresses]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Show create form automatically when no addresses exist
     useEffect(() => {
-        if (!loading.addresses && !hasAddresses) {
+        if (addressesInitialized && !hasAddresses) {
             setFormState({ type: "create" });
         }
-    }, [loading.addresses, hasAddresses]);
+    }, [addressesInitialized, hasAddresses]);
 
     const selectedAddress = addresses.find((a) => a.id === selectedId) ?? null;
-    const canProceed =
-        selectedAddress !== null && formState.type === "hidden" && !syncing;
+    const canProceed = selectedAddress !== null && formState.type === "hidden" && !syncing;
 
     // ── Handlers ───────────────────────────────────────────────────────────────
 
