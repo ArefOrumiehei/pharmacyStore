@@ -50,6 +50,7 @@ export const useCommentStore = create<CommentStore>((set) => ({
       if (res.success) toast.success(res.message)
     } catch (err: any) {
       set({ error: err.message, loading: false });
+      toast.error(err.response.data.message)
     }
   },
 

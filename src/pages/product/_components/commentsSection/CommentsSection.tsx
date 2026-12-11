@@ -40,7 +40,7 @@ export default function CommentsSection({
   }, [productId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = useCallback(async () => {
-    if (!message.trim() || rate === 0) return;
+    if (rate === 0) return;
     if (editingCommentId !== null) {
       await editExistingComment(editingCommentId, message, rate);
     } else {

@@ -167,7 +167,7 @@ function VoteButton({
   const { accessToken } = useAuthStore();
 
   return (
-    <button onClick={() => accessToken && onClick} className={`flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm transition-colors ${active ? activeClass : "text-gray-400 hover:text-gray-600"}`}>
+    <button onClick={() => accessToken && onClick()} className={`flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm transition-colors ${active ? activeClass : "text-gray-400 hover:text-gray-600"}`}>
       {icon}
       <span className="font-medium tabular-nums">{toPersianDigits(count)}</span>
     </button>

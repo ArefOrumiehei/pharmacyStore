@@ -35,7 +35,7 @@ export default function CommentForm({
                 )}
                 <button
                     onClick={onSubmit}
-                    disabled={!message.trim() || rate === 0}
+                    disabled={rate === 0}
                     className="flex-1 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-blue-800 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 text-white text-xs sm:text-sm font-semibold transition-all"
                 >
                     {isEditing ? "ذخیره تغییرات" : "ارسال نظر"}
