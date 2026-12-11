@@ -6,7 +6,7 @@ export default function UserInfo() {
   
   return (
     <div className="flex items-center gap-2.5 sm:gap-3 p-3.5 sm:p-5 border-b border-blue-50 bg-blue-50/50">
-      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-blue-800 flex items-center justify-center flex-shrink-0">
+      <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0">
         {user?.profilePhoto ? (
           <img
             src={`${IMAGE_BASE}/${user.profilePhoto}`}
