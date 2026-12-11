@@ -31,6 +31,8 @@ export interface Product {
     discountExpireDate: string;
     isInStock: boolean;
     invQty: number;
+    inFavedCount: number;
+    inCartCount: number;
     discountedQty: number;
     category: string;
     categoryId: number;

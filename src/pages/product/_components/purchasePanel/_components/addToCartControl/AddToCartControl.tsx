@@ -1,7 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import { Link } from "react-router";
 import { IconShoppingCartPlus, IconCheck } from "@tabler/icons-react";
-import { toPersianDigits } from "smart-persian-tools";
 
 // Components
 import QuantityStepper from "../quantityStepper/QuantityStepper";
@@ -12,6 +11,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 
 // Types
 import type { AddToCartControlProps } from "@/pages/product/types/productPageTypes";
+import ProductStatsTicker from "../productStatesTicker/ProductStatesTicker";
 
 export default function AddToCartControl({ product }: AddToCartControlProps) {
     const { accessToken } = useAuthStore();
@@ -67,8 +67,6 @@ export default function AddToCartControl({ product }: AddToCartControlProps) {
         else await decreaseQty(product.id);
     }, [isGuest, product.id, decreaseQty, decreaseGuestQty]);
 
-    const showLowStockNote = inStockQty > 0 && inStockQty < 10 && qty === 0;
-
     return (
         <div className="flex flex-col gap-1.5 w-full">
             {qty === 0 ? (
@@ -102,11 +100,11 @@ export default function AddToCartControl({ product }: AddToCartControlProps) {
                 </>
             )}
 
-            {showLowStockNote && (
-                <p className="text-[10px] sm:text-[12px] text-amber-600 text-center">
-                    تنها {toPersianDigits(inStockQty)} عدد در انبار باقی مانده
-                </p>
-            )}
+            <ProductStatsTicker
+                inStockQty={inStockQty}
+                inCartCount={product.inCartCount}
+                inFavedCount={product.inFavedCount}
+            />
         </div>
     );
 }
