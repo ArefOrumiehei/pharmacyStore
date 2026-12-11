@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router";
 import {
-  IconCalendar, IconEye, IconBookmark, IconBookmarkFilled,
-  IconArrowLeft, IconChevronLeft, IconHeartFilled, IconHeart,
+  IconCalendar, IconEye,
+  IconArrowLeft, IconChevronLeft,
   IconCopy, IconCheck, IconStar, IconMessageCircle,
 } from "@tabler/icons-react";
 import { IMAGE_BASE } from "@/apis/apiInstance";
@@ -117,9 +117,6 @@ export default function BlogPostPage() {
     clearSelectedArticle,
   } = useArticleStore();
 
-  const [bookmarked, setBookmarked] = useState(false);
-  const [liked,      setLiked]      = useState(false);
-  const [likeCount,  setLikeCount]  = useState(0);
   const [copied,     setCopied]     = useState(false);
 
   useEffect(() => {
@@ -128,20 +125,11 @@ export default function BlogPostPage() {
     return () => clearSelectedArticle();
   }, [slug, catgSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sync like count with article data
-  useEffect(() => {
-    if (article) setLikeCount(article.rateCount);
-  }, [article]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(window.location.href);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleLike = () => {
-    setLiked((p) => !p);
-    setLikeCount((c) => liked ? c - 1 : c + 1);
   };
 
   // Related = latest excluding current
@@ -235,7 +223,7 @@ export default function BlogPostPage() {
                 {toPersianDigits(article.publishDate)}
               </span>
               <span className="flex items-center gap-1">
-                <IconEye size={12} />{toPersianDigits(article.viewsLabel)}
+                <IconEye size={12} />{toPersianDigits(article.viewCount)}
               </span>
               <span className="flex items-center gap-1 text-amber-500">
                 <IconStar size={12} />{toPersianDigits(article.avgRateStr || article.avgRate)}
@@ -248,28 +236,6 @@ export default function BlogPostPage() {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
-            <button
-              onClick={handleLike}
-              className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl border transition-all duration-200 ${
-                liked
-                  ? "bg-rose-50 border-rose-200 text-rose-600"
-                  : "bg-white border-blue-100 text-gray-500 hover:border-rose-200 hover:text-rose-500"
-              }`}
-            >
-              {liked ? <IconHeartFilled size={14} /> : <IconHeart size={14} />}
-              {toPersianDigits(likeCount)}
-            </button>
-            <button
-              onClick={() => setBookmarked((p) => !p)}
-              title="ذخیره"
-              className={`w-8 h-8 flex items-center justify-center rounded-xl border transition-all duration-200 ${
-                bookmarked
-                  ? "bg-blue-50 border-blue-200 text-blue-800"
-                  : "bg-white border-blue-100 text-gray-400 hover:border-blue-200 hover:text-blue-800"
-              }`}
-            >
-              {bookmarked ? <IconBookmarkFilled size={15} /> : <IconBookmark size={15} />}
-            </button>
             <button
               onClick={handleCopy}
               title="کپی لینک"
