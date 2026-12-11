@@ -1,13 +1,13 @@
-import { Link } from "react-router";
 import {
-  IconHeadset,
   IconRefresh,
   IconClock,
   IconShieldCheck,
 } from "@tabler/icons-react";
 import Seo from "@/components/seo/Seo";
+import { useSiteGlobalSettingQuery } from "@/queries/useSiteSettingsQueries";
 
 export default function Maintenance() {
+  const {data} = useSiteGlobalSettingQuery();
   return (
     <div
       className="min-h-screen w-full flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden"
@@ -94,20 +94,12 @@ export default function Maintenance() {
             <IconRefresh size={16} />
             تلاش مجدد
           </button>
-
-          <Link
-            to="/contactus"
-            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-white hover:bg-blue-50 border border-blue-100 text-blue-800 font-semibold text-sm transition-all duration-150"
-          >
-            <IconHeadset size={16} />
-            تماس با پشتیبانی
-          </Link>
         </div>
 
         {/* ── Footer note ── */}
         <p className="text-xs text-gray-400 text-center leading-6">
           اگر مشکل ادامه داشت، می‌توانید از طریق
-          <span className="text-blue-700 font-medium mx-1">support@pharmaplus.ir</span>
+          <span className="text-blue-700 font-medium mx-1">{data?.contact.email}</span>
           با ما در ارتباط باشید.
         </p>
       </div>
