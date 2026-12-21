@@ -29,7 +29,11 @@ createRoot(document.getElementById('root')!).render(
             position='top-left' 
             className={"toast-container"} 
             autoClose={3000}
-            />
+            closeOnClick
+            pauseOnHover
+            draggable
+            limit={3}
+          />
         </BrowserRouter>
       </QueryClientProvider>
     </HelmetProvider>
