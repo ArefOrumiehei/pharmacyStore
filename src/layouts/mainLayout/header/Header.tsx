@@ -6,8 +6,10 @@ import MobileCategoriesDrawer from "./_components/mobile_categories_drawer/Mobil
 import MobileSearchBar from "./_components/mobileSearchBar/MobileSearchBar";
 import HeaderTopBar from "./_components/headerTopBar/HeaderTopBar";
 import HeaderSecondBar from "./_components/headerSecondBar/HeaderSecondBar";
+import { useLocation } from "react-router";
 
 function Header() {
+    const location = useLocation();
     const [categoriesOpen, setCategoriesOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const mobileSearchRef = useRef<HTMLInputElement>(null!);
@@ -22,6 +24,8 @@ function Header() {
         if (mobileSearchRef.current) mobileSearchRef.current.value = "";
     };
 
+    const isPaymentPage = location.pathname === "/checkout/payment";
+
     return (
         <>
             <header className="sticky top-0 z-40 w-full">
@@ -33,7 +37,7 @@ function Header() {
                     onClose={handleSearchClose}
                 />
 
-                <HeaderSecondBar />
+                {!isPaymentPage && <HeaderSecondBar />}
             </header>
 
             <MobileCategoriesDrawer
@@ -41,14 +45,16 @@ function Header() {
                 onClose={() => setCategoriesOpen(false)}
             />
 
-            <MobileBottomBar
-                categoriesOpen={categoriesOpen}
-                onCategoriesOpen={() => setCategoriesOpen((p) => !p)}
-                searchOpen={searchOpen}
-                onSearchToggle={() =>
-                    searchOpen ? handleSearchClose() : handleSearchOpen()
-                }
-            />
+            {!isPaymentPage && (
+                <MobileBottomBar
+                    categoriesOpen={categoriesOpen}
+                    onCategoriesOpen={() => setCategoriesOpen((p) => !p)}
+                    searchOpen={searchOpen}
+                    onSearchToggle={() =>
+                        searchOpen ? handleSearchClose() : handleSearchOpen()
+                    }
+                />
+            )}
         </>
     );
 }

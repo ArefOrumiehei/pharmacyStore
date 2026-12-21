@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { IconPill } from "@tabler/icons-react";
 import SearchBox from "./_components/search_box/SearchBox";
 import UserSection from "./_components/userSection/UserSection";
@@ -11,6 +11,9 @@ const navLinks = [
 ];
 
 export default function HeaderTopBar() {
+  const location = useLocation();
+  const isPaymentPage = location.pathname === "/checkout/payment";
+
   return (
     <div className="bg-white border-b border-blue-100">
       <div className="w-full mx-auto flex items-center justify-between h-20 px-4 md:px-12 gap-4">
@@ -28,7 +31,7 @@ export default function HeaderTopBar() {
             </Link>
 
             {/* Mobile size Navlinks */}
-            <nav className="md:hidden flex items-center gap-1">
+            {!isPaymentPage && <nav className="md:hidden flex items-center gap-1">
               {navLinks.map(({ to, label }) => (
                 <Link
                   key={label}
@@ -38,7 +41,7 @@ export default function HeaderTopBar() {
                   {label}
                 </Link>
               ))}
-            </nav>
+            </nav>}
           </div>
           <div className="hidden md:flex flex-1 min-w-0">
             <SearchBox />
