@@ -9,6 +9,9 @@ import type {
 /* ──── RE-EXPORT TYPES consumers may need ──────────────── */
 export type { SearchParams, SearchProduct, SearchMeta };
 
+let searchController: AbortController | null = null;
+let requestId = 0;
+
 export interface ActiveFilters {
   query?: string;
   brandSlug?: string;
@@ -97,48 +100,70 @@ export const useProductSearchStore = create<SearchState & SearchActions>((set, g
   ...initialState,
 
   fetchResults: async (overrides = {}) => {
-    set(initialState);
-    const state = get();
+  // Cancel previous PLP request
+  searchController?.abort();
 
-    const params: SearchParams = {
-      // Active filters
-      searchTerm: state.filters.query,
-      brand: state.filters.brandSlug,
-      categoryFullSlug: state.filters.categorySlug,
-      minPrice: state.filters.minPrice,
-      maxPrice: state.filters.maxPrice,
-      onlyInStock: state.filters.inStock,
-    
+  const controller = new AbortController();
+  searchController = controller;
 
-      // Pagination & sort
-      page: state.currentPage,
-      pageSize: state.pageSize,
-      sortBy: state.sortBy,
+  const currentRequestId = ++requestId;
 
-      // Caller can override anything above
-      ...overrides,
-    };
+  const state = get();
 
-    set({ loading: true, error: null });
+  const params: SearchParams = {
+    searchTerm: state.filters.query,
+    brand: state.filters.brandSlug,
+    categoryFullSlug: state.filters.categorySlug,
+    minPrice: state.filters.minPrice,
+    maxPrice: state.filters.maxPrice,
+    onlyInStock: state.filters.inStock,
 
-    try {
-      const result = await search(params);
-      set({
-        items: result.items,
-        meta: result.meta,
-        currentPage: result.currentPage,
-        pageSize: result.pageSize,
-        totalCount: result.totalCount,
-        totalPages: result.totalPages,
-        hasNext: result.hasNext,
-        hasPrevious: result.hasPrevious,
-        loading: false,
-      });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "خطای ناشناخته";
-      set({ error: message, loading: false });
+    page: state.currentPage,
+    pageSize: state.pageSize,
+    sortBy: state.sortBy,
+
+    ...overrides,
+  };
+
+  set({ loading: true, error: null });
+
+  try {
+    const result = await search(params, controller.signal);
+
+    // Ignore stale responses
+    if (currentRequestId !== requestId) return;
+
+    set({
+      items: result.items,
+      meta: result.meta,
+      currentPage: result.currentPage,
+      pageSize: result.pageSize,
+      totalCount: result.totalCount,
+      totalPages: result.totalPages,
+      hasNext: result.hasNext,
+      hasPrevious: result.hasPrevious,
+      loading: false,
+    });
+
+  } catch (err) {
+    if (controller.signal.aborted) return;
+
+    if (currentRequestId !== requestId) return;
+
+    const message =
+      err instanceof Error ? err.message : "خطای ناشناخته";
+
+    set({
+      error: message,
+      loading: false,
+    });
+
+  } finally {
+    if (currentRequestId === requestId) {
+      searchController = null;
     }
-  },
+  }
+},
 
   goToPage: async (page) => {
     set({ currentPage: page });
@@ -177,5 +202,11 @@ export const useProductSearchStore = create<SearchState & SearchActions>((set, g
   },
 
   /* ── Full reset ─────────────────────────── */
-  reset: () => set(initialState),
+  reset: () => {
+  searchController?.abort();
+  searchController = null;
+  requestId++;
+
+  set(initialState);
+},
 }));

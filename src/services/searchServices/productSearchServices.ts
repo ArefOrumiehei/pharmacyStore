@@ -57,7 +57,7 @@ export interface SearchResult {
   meta: SearchMeta;
 }
 
-export const search = async (params: SearchParams): Promise<SearchResult> => {
+export const search = async (params: SearchParams, signal?: AbortSignal): Promise<SearchResult> => {
   // Flatten attributes into repeated query params: attributes[color]=red&attributes[color]=blue
   const { attributes, ...rest } = params;
 
@@ -73,6 +73,7 @@ export const search = async (params: SearchParams): Promise<SearchResult> => {
       ...rest,
       ...flatAttributes,
     },
+    signal,
   });
 
   return res.data.data;
