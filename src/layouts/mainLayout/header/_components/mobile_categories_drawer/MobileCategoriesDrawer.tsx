@@ -40,7 +40,7 @@ export default function MobileCategoriesDrawer({ open, onClose }: MobileCategori
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 h-16 border-b border-blue-50 flex-shrink-0 bg-blue-800">
+        <div className="flex items-center justify-between px-2 w-full h-16 border-b border-blue-50 flex-shrink-0 bg-blue-800">
           <h2 className="text-base font-bold text-white">دسته‌بندی محصولات</h2>
           <button
             onClick={onClose}
@@ -66,10 +66,10 @@ export default function MobileCategoriesDrawer({ open, onClose }: MobileCategori
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center text-sm font-bold flex-shrink-0">
+                    {/* <span className="w-7 h-7 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center text-sm font-bold flex-shrink-0">
                       {cat.name?.[0]}
-                    </span>
-                    <span className={`text-sm font-semibold ${openCat === ci ? "text-blue-800" : "text-gray-700"}`}>
+                    </span> */}
+                    <span className={`text-sm font-semibold ${openCat === ci ? "text-blue-800" : "text-gray-700"} text-right`}>
                       {cat.name}
                     </span>
                   </div>
