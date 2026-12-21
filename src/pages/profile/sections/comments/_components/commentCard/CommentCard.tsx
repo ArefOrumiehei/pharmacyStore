@@ -39,7 +39,7 @@ export default function CommentCard({
                                 comment.categoryFullSlug
                             )}/${encodeURIComponent(comment.productSlug)}`}
                         >
-                            <p className="text-xs sm:text-sm font-semibold text-gray-800 hover:text-blue-800 transition-colors">
+                            <p className="text-xs sm:text-sm font-semibold text-gray-800 hover:text-blue-800 transition-colors line-clamp-2 lg:line-clamp-none">
                                 {comment.productName}
                             </p>
                         </Link>

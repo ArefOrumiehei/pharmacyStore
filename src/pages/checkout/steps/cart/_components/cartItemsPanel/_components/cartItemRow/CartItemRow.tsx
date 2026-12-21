@@ -50,7 +50,7 @@ export function CartItemRow({ item, loading, onIncrease, onDecrease, onRemove }:
 
         <div className="flex-1 min-w-0">
           <Link to={`/product/${encodeURIComponent(catgSlug)}/${encodeURIComponent(productSlug)}`}>
-            <h4 className="font-semibold text-gray-800 text-sm">{item.productName}</h4>
+            <h4 className="font-semibold text-gray-800 text-sm line-clamp-2 lg:line-clamp-none">{item.productName}</h4>
           </Link>
 
           {hasDiscount ? (
