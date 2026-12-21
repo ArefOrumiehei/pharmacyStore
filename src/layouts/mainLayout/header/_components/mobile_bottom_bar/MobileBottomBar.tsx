@@ -10,10 +10,23 @@ import {
 } from "@tabler/icons-react";
 import { useUserStore } from "@/store/account/useAccountStore";
 import type { MobileBottomBarProps } from "../../types/HeaderTypes";
+import { useAuthStore } from "@/store/useAuthStore";
+import { useCartStore } from "@/store/useCartStore";
+import { toPersianDigits } from "smart-persian-tools";
 
 export default function MobileBottomBar({ onCategoriesOpen, categoriesOpen, searchOpen, onSearchToggle }: MobileBottomBarProps) {
   const location = useLocation();
   const { user } = useUserStore();
+
+  const { accessToken } = useAuthStore();
+  const cart = useCartStore((s) => s.cart);
+  const guestCart = useCartStore((s) => s.guestCart);
+
+  const totalQty = accessToken
+    ? cart?.items?.reduce((sum, item) => sum + item.qty, 0) ?? 0
+    : guestCart?.reduce((sum, item) => sum + item.qty, 0) ?? 0;
+
+  const displayCount = totalQty > 99 ? "99+" : totalQty;
 
   const isActive = (path: string) => location.pathname === path;
   const isCheckoutRoute = (path: string) => location.pathname.split("/")[1] === path;
@@ -66,10 +79,15 @@ export default function MobileBottomBar({ onCategoriesOpen, categoriesOpen, sear
         {/* Cart */}
         <Link
           to="/checkout/cart"
-          className={`flex flex-col items-center gap-0.5 px-3 py-2 max-[320px]:px-1.5 max-[320px]:py-1.5 rounded-xl transition-all duration-200 ${
+          className={`relative flex flex-col items-center gap-0.5 px-3 py-2 max-[320px]:px-1.5 max-[320px]:py-1.5 rounded-xl transition-all duration-200 ${
             isCheckoutRoute("checkout") ? "text-blue-800" : "text-gray-400 hover:text-blue-800"
           }`}
         >
+          {totalQty > 0 && (
+            <span className="absolute top-0 right-0 max-[320px]:-top-0.5 max-[320px]:-right-0.5 min-w-[16px] h-[16px] max-[320px]:min-w-[14px] max-[320px]:h-[14px] px-1 flex items-center justify-center rounded-full bg-blue-800 text-white text-[10px] max-[320px]:text-[8px] font-bold leading-none shadow-sm">
+              {toPersianDigits(displayCount)}
+            </span>
+          )}
           <IconShoppingCart size={22} stroke={isCheckoutRoute("checkout") ? 2.2 : 1.7} className="max-[320px]:w-[18px] max-[320px]:h-[18px]" />
           <span className="text-[10px] font-medium max-[320px]:hidden">سبد خرید</span>
         </Link>
