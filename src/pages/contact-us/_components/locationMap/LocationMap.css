@@ -1,0 +1,75 @@
+.location-map-container {
+    width: 100%;
+    height: clamp(200px, 32vw, 360px);
+    position: relative;
+    z-index: 0;
+}
+
+.location-map {
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.location-marker-wrapper {
+    background: transparent;
+    border: none;
+}
+
+.location-marker {
+    width: 32px;
+    height: 32px;
+    background: #2563eb;
+    border: 4px solid white;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.location-marker span {
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+}
+
+.leaflet-container {
+    font-family: inherit;
+}
+
+@media (max-width: 640px) {
+    .location-map-container {
+        height: 230px;
+    }
+
+    .location-marker {
+        width: 28px;
+        height: 28px;
+        border-width: 3px;
+    }
+
+    .location-marker span {
+        width: 7px;
+        height: 7px;
+    }
+
+    .leaflet-control-zoom a {
+        width: 26px !important;
+        height: 26px !important;
+        line-height: 26px !important;
+        font-size: 16px !important;
+    }
+
+    .leaflet-control-attribution {
+        font-size: 8px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .location-map-container {
+        height: 200px;
+    }
+}

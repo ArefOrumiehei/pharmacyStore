@@ -1,21 +1,31 @@
-import { IconMail, IconPhone, IconMapPin, IconClock } from "@tabler/icons-react";
+import {
+  IconMail,
+  IconPhone,
+  IconMapPin,
+  IconClock,
+} from "@tabler/icons-react";
 import { useSiteGlobalSettingQuery } from "@/queries/useSiteSettingsQueries";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toPersianDigits } from "smart-persian-tools";
 import Seo from "@/components/seo/Seo";
+import LocationMap from "./_components/locationMap/LocationMap";
 
 export default function ContactUs() {
   // const [submitted, setSubmitted] = useState(false);
   const { data: generlaSettingsData, isLoading } = useSiteGlobalSettingQuery();
 
-  const phoneItems = generlaSettingsData?.contact?.phones?.map((phone) => ({
-    icon: IconPhone,
-    bgClass: "bg-green-50 border-green-100",
-    iconClass: "text-green-600",
-    label: phone.title,
-    value: toPersianDigits(phone.number),
-    sub: "",
-  })) ?? [];
+  const lat = generlaSettingsData?.contact.latitude;
+  const lng = generlaSettingsData?.contact.longitude;
+
+  const phoneItems =
+    generlaSettingsData?.contact?.phones?.map((phone) => ({
+      icon: IconPhone,
+      bgClass: "bg-green-50 border-green-100",
+      iconClass: "text-green-600",
+      label: phone.title,
+      value: toPersianDigits(phone.number),
+      sub: "",
+    })) ?? [];
 
   const CONTACT_ITEMS = [
     ...phoneItems,
@@ -61,14 +71,15 @@ export default function ContactUs() {
         <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center mx-auto">
           <IconMail size={28} className="text-blue-800" />
         </div>
-        <h1 className="text-lg sm:text-xl md:text-3xl font-bold text-blue-800">تماس با ما</h1>
+        <h1 className="text-lg sm:text-xl md:text-3xl font-bold text-blue-800">
+          تماس با ما
+        </h1>
         <p className="text-gray-400 text-xs sm:text-sm">
           برای سوالات، پیشنهادات یا پشتیبانی با ما در ارتباط باشید
         </p>
       </div>
 
       <div className="flex items-start justify-center w-full gap-6">
-
         {/* Contact form */}
         {/* <div className="flex-2 w-full bg-white border border-blue-100 rounded-2xl p-6">
           <SectionTitle extraClass="mb-5">ارسال پیام</SectionTitle>
@@ -155,34 +166,43 @@ export default function ContactUs() {
             ? Array.from({ length: 4 }).map((_, index) => (
                 <ContactCardSkeleton key={index} />
               ))
-            : CONTACT_ITEMS.map(({ icon: Icon, bgClass, iconClass, label, value, sub }) => (
-            <div
-              key={label}
-              className="bg-white border border-blue-100 rounded-2xl p-4 flex items-center gap-4 hover:shadow-sm hover:border-blue-200 transition-all duration-200"
-            >
-              <div
-                className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 border ${bgClass}`}
-              >
-                <Icon size={18} className={iconClass} />
-              </div>
+            : CONTACT_ITEMS.map(
+                ({ icon: Icon, bgClass, iconClass, label, value, sub }) => (
+                  <div
+                    key={label}
+                    className="bg-white border border-blue-100 rounded-2xl p-4 flex items-center gap-4 hover:shadow-sm hover:border-blue-200 transition-all duration-200"
+                  >
+                    <div
+                      className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0 border ${bgClass}`}
+                    >
+                      <Icon size={18} className={iconClass} />
+                    </div>
 
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[10px] sm:text-xs text-gray-400">
-                  {label}
-                </span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[10px] sm:text-xs text-gray-400">
+                        {label}
+                      </span>
 
-                <span className="text-xs sm:text-sm font-semibold text-gray-700">
-                  {value}
-                </span>
+                      <span className="text-xs sm:text-sm font-semibold text-gray-700">
+                        {value}
+                      </span>
 
-                {sub && (
-                  <span className="text-[10px] sm:text-xs text-gray-400">
-                    {sub}
-                  </span>
-                )}
-              </div>
-            </div>
-          ))}
+                      {sub && (
+                        <span className="text-[10px] sm:text-xs text-gray-400">
+                          {sub}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              )}
+              {lat != null && lng != null && (
+                <LocationMap
+                  lat={lat}
+                  lng={lng}
+                  title="داروخانه دکتر ابری"
+                />
+              )}
         </div>
       </div>
     </div>
