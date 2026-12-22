@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router";
 import {
-  IconCalendar, IconEye,
-  IconArrowLeft, IconChevronLeft,
-  IconCopy, IconCheck, IconStar, IconMessageCircle,
+  IconCalendar,
+  IconEye,
+  IconChevronLeft,
+  IconCopy,
+  IconCheck,
+  IconStar,
+  IconMessageCircle,
+  IconArrowRight,
 } from "@tabler/icons-react";
 import { IMAGE_BASE } from "@/apis/apiInstance";
 import type { IArticle } from "@/services/articleServices/articleServices";
@@ -11,8 +16,7 @@ import { useArticleStore } from "@/store/useArticlsStore";
 import { toPersianDigits } from "smart-persian-tools";
 import Seo from "@/components/seo/Seo";
 import { stripHtml } from "@/utils/stripeHtml";
-
-// ─── Content renderer ─────────────────────────────────────────────────────────
+import BlogCommentsSection from "./_components/blogCommentsSection/BlogCommentsSection";
 
 function RenderBody({ html }: { html: string }) {
   return (
@@ -30,8 +34,6 @@ function RenderBody({ html }: { html: string }) {
     />
   );
 }
-
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 function PostSkeleton() {
   return (
@@ -51,25 +53,33 @@ function PostSkeleton() {
       </div>
       <div className="bg-white border border-blue-50 rounded-2xl p-6 flex flex-col gap-3">
         {Array.from({ length: 10 }).map((_, i) => (
-          <div key={i} className={`h-3.5 bg-blue-50 animate-pulse rounded ${i % 5 === 4 ? "w-2/3" : "w-full"}`} />
+          <div
+            key={i}
+            className={`h-3.5 bg-blue-50 animate-pulse rounded ${
+              i % 5 === 4 ? "w-2/3" : "w-full"
+            }`}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-// ─── Author avatar ────────────────────────────────────────────────────────────
-
-function AuthorAvatar({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
-  const s = size === "lg" ? "w-12 h-12 text-lg" : size === "md" ? "w-9 h-9 text-sm" : "w-6 h-6 text-[10px]";
-  return (
-    <div className={`${s} rounded-full bg-blue-800 flex items-center justify-center text-white font-bold flex-shrink-0`}>
-      م
-    </div>
-  );
-}
-
-// ─── Related card ─────────────────────────────────────────────────────────────
+// function AuthorAvatar({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
+//   const s =
+//     size === "lg"
+//       ? "w-12 h-12 text-lg"
+//       : size === "md"
+//       ? "w-9 h-9 text-sm"
+//       : "w-6 h-6 text-[10px]";
+//   return (
+//     <div
+//       className={`${s} rounded-full bg-blue-800 flex items-center justify-center text-white font-bold flex-shrink-0`}
+//     >
+//       م
+//     </div>
+//   );
+// }
 
 function RelatedCard({ article }: { article: IArticle }) {
   return (
@@ -92,10 +102,12 @@ function RelatedCard({ article }: { article: IArticle }) {
         </h3>
         <div className="flex items-center gap-2 text-xs text-gray-400 mt-auto">
           <span className="flex items-center gap-1 text-amber-500">
-            <IconStar size={10} />{toPersianDigits(article.avgRateStr || article.avgRate)}
+            <IconStar size={10} />
+            {toPersianDigits(article.avgRateStr || article.avgRate)}
           </span>
           <span className="flex items-center gap-1">
-            <IconEye size={10} />{toPersianDigits(article.viewsLabel || article.viewCount)}
+            <IconEye size={10} />
+            {toPersianDigits(article.viewsLabel || article.viewCount)}
           </span>
         </div>
       </div>
@@ -103,28 +115,26 @@ function RelatedCard({ article }: { article: IArticle }) {
   );
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
-
 export default function BlogPostPage() {
   const { catgSlug, slug } = useParams<{ catgSlug: string; slug: string }>();
 
   const {
     selectedArticle: article,
     latestArticles,
-    loading, error,
+    loading,
+    error,
     fetchArticle,
     fetchLatestArticles,
     clearSelectedArticle,
   } = useArticleStore();
 
-  const [copied,     setCopied]     = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (slug && catgSlug) fetchArticle(slug, catgSlug);
     if (!latestArticles.length) fetchLatestArticles();
     return () => clearSelectedArticle();
   }, [slug, catgSlug]); // eslint-disable-line react-hooks/exhaustive-deps
-
 
   const handleCopy = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -133,14 +143,10 @@ export default function BlogPostPage() {
   };
 
   // Related = latest excluding current
-  const related = latestArticles
-    .filter((a) => a.slug !== slug)
-    .slice(0, 2);
+  const related = latestArticles.filter((a) => a.slug !== slug).slice(0, 2);
 
-  // ── Loading ────────────────────────────────────────────────────────────────
   if (loading.article) return <PostSkeleton />;
 
-  // ── Error ──────────────────────────────────────────────────────────────────
   if (error.article) {
     return (
       <div className="max-w-3xl mx-auto flex flex-col items-center justify-center py-24 gap-4">
@@ -148,14 +154,16 @@ export default function BlogPostPage() {
           <IconMessageCircle size={28} className="text-rose-300" />
         </div>
         <p className="text-sm text-rose-500 font-medium">{error.article}</p>
-        <Link to="/blog" className="text-sm text-blue-800 hover:text-blue-600 transition-colors">
+        <Link
+          to="/blog"
+          className="text-sm text-blue-800 hover:text-blue-600 transition-colors"
+        >
           بازگشت به مجله
         </Link>
       </div>
     );
   }
 
-  // ── Not found ──────────────────────────────────────────────────────────────
   if (!article) return <PostSkeleton />;
 
   return (
@@ -163,14 +171,20 @@ export default function BlogPostPage() {
       {article && (
         <Seo
           title={`${article.title} | مجله فارماپلاس`}
-          description={stripHtml(article.metaDescription ?? article.shortDescription).slice(0, 155)}
-          image={article.picture ? `${IMAGE_BASE}${article.picture}` : undefined}
+          description={stripHtml(
+            article.metaDescription ?? article.shortDescription
+          ).slice(0, 155)}
+          image={
+            article.picture ? `${IMAGE_BASE}${article.picture}` : undefined
+          }
           type="article"
           jsonLd={{
             "@context": "https://schema.org",
             "@type": "Article",
             headline: article.title,
-            image: article.picture ? `${IMAGE_BASE}${article.picture}` : undefined,
+            image: article.picture
+              ? `${IMAGE_BASE}${article.picture}`
+              : undefined,
             datePublished: article.publishDate,
             dateModified: article.publishDate,
           }}
@@ -178,7 +192,9 @@ export default function BlogPostPage() {
       )}
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1 text-xs text-gray-400 flex-wrap">
-        <Link to="/blog" className="hover:text-blue-800 transition-colors">مجله سلامت</Link>
+        <Link to="/blog" className="hover:text-blue-800 transition-colors">
+          مجله سلامت
+        </Link>
         <IconChevronLeft size={12} />
         <Link
           to={`/blog?category=${encodeURIComponent(article.categoryName)}`}
@@ -187,7 +203,9 @@ export default function BlogPostPage() {
           {article.categoryName}
         </Link>
         <IconChevronLeft size={12} />
-        <span className="text-gray-600 truncate max-w-[200px]">{article.title}</span>
+        <span className="text-gray-600 truncate max-w-[200px]">
+          {article.title}
+        </span>
       </nav>
 
       {/* Cover */}
@@ -202,7 +220,6 @@ export default function BlogPostPage() {
 
       {/* Article header */}
       <div className="bg-white border border-blue-100 rounded-2xl p-6 flex flex-col gap-4">
-
         {/* Category */}
         <span className="text-xs font-medium text-blue-800 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full w-fit">
           {article.categoryName}
@@ -216,20 +233,26 @@ export default function BlogPostPage() {
         {/* Meta */}
         <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-blue-50">
           <div className="flex items-center gap-3 flex-wrap">
-            <AuthorAvatar size="md" />
+            {/* <AuthorAvatar size="md" /> */}
             <div className="flex items-center gap-3 text-xs text-gray-400 flex-wrap">
               <span className="flex items-center gap-1">
                 <IconCalendar size={14} />
                 {toPersianDigits(article.publishDate)}
               </span>
               <span className="flex items-center gap-1">
-                <IconEye size={12} />{toPersianDigits(article.viewCount)}
+                <IconEye size={12} />
+                {toPersianDigits(article.viewCount)}
               </span>
               <span className="flex items-center gap-1 text-amber-500">
-                <IconStar size={12} />{toPersianDigits(article.avgRateStr || article.avgRate)}
+                <IconStar size={12} />
+                {toPersianDigits(article.avgRateStr || article.avgRate)}
               </span>
               <span className="flex items-center gap-1">
-                <IconMessageCircle size={12} />{toPersianDigits(article.commentCountStr || article.commentCount)} نظر
+                <IconMessageCircle size={12} />
+                {toPersianDigits(
+                  article.commentCountStr || article.commentCount
+                )}{" "}
+                نظر
               </span>
             </div>
           </div>
@@ -261,15 +284,39 @@ export default function BlogPostPage() {
         <RenderBody html={article.body} />
       </div>
 
+      {/* Related articles */}
+      {related.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <h2 className="text-base font-bold text-blue-800 flex items-center gap-2">
+            <span className="w-1 h-5 bg-blue-800 rounded-full inline-block" />
+            مقالات مرتبط
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {related.map((a) => (
+              <RelatedCard key={a.id} article={a} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Comments */}
+      <BlogCommentsSection
+        articleId={article.id}
+        initialComments={article.comments ?? []}
+        onRefresh={() => fetchArticle(slug!, catgSlug!)}
+      />
+
       {/* Keywords / tags */}
       {article.keywordList && article.keywordList.length > 0 && (
         <div className="bg-white border border-blue-100 rounded-2xl p-5">
-          <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">برچسب‌ها</p>
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
+            برچسب‌ها
+          </p>
           <div className="flex items-center gap-2 flex-wrap">
             {article.keywordList.map((tag) => (
               <Link
                 key={tag}
-                to={`/blog?q=${encodeURIComponent(tag)}`}
+                to={`/blog/search?q=${encodeURIComponent(tag)}`}
                 className="text-xs font-medium text-blue-800 bg-blue-50 hover:bg-blue-100 border border-blue-100 px-3 py-1.5 rounded-xl transition-all duration-200"
               >
                 #{tag}
@@ -279,86 +326,12 @@ export default function BlogPostPage() {
         </div>
       )}
 
-      {/* Comments */}
-      {article.comments && article.comments.length > 0 && (
-        <div className="bg-white border border-blue-100 rounded-2xl p-6 flex flex-col gap-4">
-          <h2 className="text-base font-bold text-blue-800 flex items-center gap-2">
-            <span className="w-1 h-5 bg-blue-800 rounded-full inline-block flex-shrink-0" />
-            نظرات ({article.commentCountStr || article.commentCount})
-          </h2>
-
-          <div className="flex flex-col gap-4">
-            {article.comments.map((comment) => (
-              <div key={comment.id} className="flex flex-col gap-2">
-                <div className="flex items-start gap-3 bg-blue-50/40 border border-blue-50 rounded-xl p-4">
-                  <div className="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                    {comment.username?.[0] ?? "؟"}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-gray-800">{comment.username}</span>
-                        {comment.isBuyer && (
-                          <span className="text-[10px] font-medium text-green-700 bg-green-50 border border-green-100 px-1.5 py-0.5 rounded-full">
-                            خریدار
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        {comment.rate > 0 && (
-                          <span className="flex items-center gap-0.5 text-xs text-amber-500">
-                            <IconStar size={11} />{comment.rate}
-                          </span>
-                        )}
-                        <span className="text-xs text-gray-400">{comment.creationDate}</span>
-                      </div>
-                    </div>
-                    <p className="text-sm text-gray-600 leading-6 mt-1.5">{comment.message}</p>
-                  </div>
-                </div>
-
-                {/* Admin reply */}
-                {comment.reply && (
-                  <div className="flex items-start gap-3 bg-blue-50 border border-blue-100 rounded-xl p-4 mr-8">
-                    <div className="w-8 h-8 rounded-full bg-blue-800 flex items-center justify-center flex-shrink-0">
-                      <span className="text-white text-[10px] font-bold">ادمین</span>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-blue-800">پشتیبانی فارماپلاس</span>
-                        {comment.replyDate && (
-                          <span className="text-xs text-gray-400">{comment.replyDate}</span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-600 leading-6 mt-1.5">{comment.reply}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Related articles */}
-      {related.length > 0 && (
-        <div className="flex flex-col gap-4">
-          <h2 className="text-base font-bold text-blue-800 flex items-center gap-2">
-            <span className="w-1 h-5 bg-blue-800 rounded-full inline-block" />
-            مقالات مرتبط
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {related.map((a) => <RelatedCard key={a.id} article={a} />)}
-          </div>
-        </div>
-      )}
-
       {/* Back link */}
       <Link
         to="/blog"
         className="self-start flex items-center gap-2 text-sm text-blue-800 hover:text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-100 px-4 py-2.5 rounded-xl transition-all duration-200 mb-4"
       >
-        <IconArrowLeft size={15} />
+        <IconArrowRight size={15} />
         بازگشت به مجله سلامت
       </Link>
     </div>
