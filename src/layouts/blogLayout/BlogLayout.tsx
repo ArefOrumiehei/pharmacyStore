@@ -1,4 +1,4 @@
-import { Outlet, useLocation } from "react-router";
+import { Outlet } from "react-router";
 import { useEffect } from "react";
 import { useArticleCategoriesStore } from "@/store/useArticleCategoriesStore";
 
@@ -6,9 +6,6 @@ import BlogHeaderTopBar from "./_components/blogHeaderTopBar/BlogHeaderTopBar";
 import BlogFooter from "./_components/blogFooter/BlogFooter";
 
 export default function BlogLayout() {
-    const location = useLocation();
-    const isBlogPost = location.pathname.split("/").filter(Boolean).length > 1;
-
     const { categories, fetchAllCategories } = useArticleCategoriesStore();
 
     useEffect(() => {
@@ -22,9 +19,7 @@ export default function BlogLayout() {
             {/* ── Blog Header ── */}
             <header className="bg-white border-b border-blue-100 sticky top-0 z-40">
                 <div className="container mx-auto px-4">
-                    <BlogHeaderTopBar
-                        isBlogPost={isBlogPost}
-                    />
+                    <BlogHeaderTopBar />
                 </div>
             </header>
 
