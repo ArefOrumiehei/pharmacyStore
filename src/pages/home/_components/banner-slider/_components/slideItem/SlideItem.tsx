@@ -1,6 +1,7 @@
-import { Link } from "react-router";
 import { ChevronLeft } from "lucide-react";
 import type { ISlide } from "@/services/slide_services/slideServices";
+import { getFullUrl } from "@/utils/getFullURL";
+import { IMAGE_BASE } from "@/apis/apiInstance";
 
 export default function SlideItem({ slide }: { slide: ISlide }) {
   const hasContent = slide.heading || slide.title || slide.text || slide.btnText;
@@ -8,7 +9,7 @@ export default function SlideItem({ slide }: { slide: ISlide }) {
   return (
     <div className="relative w-full h-36 xs:h-44 sm:h-64 md:h-[420px] flex-shrink-0">
       <img
-        src={`${slide.picture}`}
+        src={`${IMAGE_BASE}/${slide.picture}`}
         alt={slide.pictureAlt}
         title={slide.pictureTitle}
         className="w-full h-full object-cover"
@@ -40,22 +41,26 @@ export default function SlideItem({ slide }: { slide: ISlide }) {
             )}
 
             {slide.btnText && slide.link && (
-              <Link
-                to={slide.link}
+              <a
+                href={getFullUrl(slide.link)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="self-start mt-0.5 sm:mt-1 inline-flex items-center gap-1.5 sm:gap-2 bg-white text-blue-800 hover:bg-blue-50 active:scale-95 font-bold text-xs sm:text-sm px-3 sm:px-5 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl transition-all duration-150 shadow-md"
               >
                 {slide.btnText}
                 <ChevronLeft size={13} className="sm:w-[15px] sm:h-[15px]" />
-              </Link>
+              </a>
             )}
 
             {!slide.btnText && slide.link && (
-              <Link
-                to={slide.link}
+              <a
+                href={getFullUrl(slide.link)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="self-start text-xs sm:text-sm text-white/70 hover:text-white underline underline-offset-4 transition-colors duration-150"
               >
                 بیشتر بدانید
-              </Link>
+              </a>
             )}
           </div>
         </div>
