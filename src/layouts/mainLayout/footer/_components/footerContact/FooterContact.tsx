@@ -1,8 +1,4 @@
-import {
-  IconPhone,
-  IconMail,
-  IconMapPin,
-} from "@tabler/icons-react";
+import { IconPhone, IconMail, IconMapPin } from "@tabler/icons-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSiteGlobalSettingQuery } from "@/queries/useSiteSettingsQueries";
 import { toPersianDigits } from "smart-persian-tools";
@@ -88,9 +84,14 @@ export default function FooterContact() {
                   />
                 </span>
 
-                <span className="text-xs sm:text-sm text-gray-500 leading-6 sm:leading-7">
+                <a
+                  href={`https://nshn.ir/?lat=${contact.latitude}&lng=${contact.longitude}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs sm:text-sm text-gray-500 leading-6 sm:leading-7 hover:text-blue-800 transition-colors"
+                >
                   {contact.address}
-                </span>
+                </a>
               </li>
             )}
           </>
