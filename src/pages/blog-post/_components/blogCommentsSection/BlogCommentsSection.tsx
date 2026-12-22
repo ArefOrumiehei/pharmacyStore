@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import {
@@ -9,6 +10,7 @@ import {
   IconThumbDown,
   IconX,
   IconLoader2,
+  IconStar,
 } from "@tabler/icons-react";
 
 import { useCommentStore } from "@/store/useCommentsStore";
@@ -16,6 +18,8 @@ import { useUserStore } from "@/store/account/useAccountStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import type { IArticle } from "@/services/articleServices/articleServices";
 import RatingStars from "@/pages/product/_components/ratingStars/RatingStars";
+import { toPersianDigits } from "smart-persian-tools";
+import ConfirmModal from "@/components/common/confirmModal/ConfirmModal";
 
 // Extend article comment type with reaction fields.
 type BlogComment = NonNullable<IArticle["comments"]>[number] & {
@@ -55,6 +59,22 @@ export default function BlogCommentsSection({
   const [editingRate, setEditingRate] = useState(0);
   const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
+
+  const canManageComment = (comment: BlogComment) => {
+    if (!accessToken || user?.id == null || comment.userId == null) {
+      return false;
+    }
+
+    const currentUserId = Number(user.id);
+    const commentUserId = Number(comment.userId);
+
+    return (
+      Number.isFinite(currentUserId) &&
+      Number.isFinite(commentUserId) &&
+      currentUserId === commentUserId
+    );
+  };
 
   // Sync comments with article data after refreshing.
   useEffect(() => {
@@ -99,11 +119,16 @@ export default function BlogCommentsSection({
     onRefresh,
   ]);
 
-  const handleEdit = useCallback((comment: BlogComment) => {
-    setMessage(comment.message);
-    setEditingRate(comment.rate ?? 0);
-    setEditingCommentId(comment.id);
-  }, []);
+  const handleEdit = useCallback(
+    (comment: BlogComment) => {
+      if (!canManageComment(comment)) return;
+
+      setMessage(comment.message);
+      setEditingRate(comment.rate ?? 0);
+      setEditingCommentId(comment.id);
+    },
+    [accessToken, user?.id]
+  );
 
   const handleCancelEdit = useCallback(() => {
     setMessage("");
@@ -188,27 +213,60 @@ export default function BlogCommentsSection({
   );
 
   const handleDelete = useCallback(
-    async (commentId: number) => {
-      setPendingDeleteId(commentId);
+    (commentId: number) => {
+      const targetComment = comments.find(
+        (comment) => comment.id === commentId
+      );
 
-      try {
-        await deleteExistingComment(commentId);
+      if (!targetComment || !canManageComment(targetComment)) return;
 
-        setComments((prev) =>
-          prev.filter((comment) => comment.id !== commentId)
-        );
-
-        if (editingCommentId === commentId) {
-          handleCancelEdit();
-        }
-
-        await onRefresh();
-      } finally {
-        setPendingDeleteId(null);
-      }
+      setDeleteTargetId(commentId);
     },
-    [deleteExistingComment, editingCommentId, handleCancelEdit, onRefresh]
+    [comments, accessToken, user?.id]
   );
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (deleteTargetId === null || pendingDeleteId !== null) return;
+
+    const targetComment = comments.find(
+      (comment) => comment.id === deleteTargetId
+    );
+
+    if (!targetComment || !canManageComment(targetComment)) {
+      setDeleteTargetId(null);
+      return;
+    }
+
+    setPendingDeleteId(deleteTargetId);
+
+    try {
+      await deleteExistingComment(deleteTargetId);
+
+      setComments((prev) =>
+        prev.filter((comment) => comment.id !== deleteTargetId)
+      );
+
+      if (editingCommentId === deleteTargetId) {
+        handleCancelEdit();
+      }
+
+      setDeleteTargetId(null);
+
+      await onRefresh();
+    } finally {
+      setPendingDeleteId(null);
+    }
+  }, [
+    deleteTargetId,
+    pendingDeleteId,
+    comments,
+    accessToken,
+    user?.id,
+    deleteExistingComment,
+    editingCommentId,
+    handleCancelEdit,
+    onRefresh,
+  ]);
 
   return (
     <section className="bg-white border border-blue-100 rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
@@ -220,7 +278,7 @@ export default function BlogCommentsSection({
         </h2>
 
         <span className="text-xs text-gray-400">
-          {comments.length} نظر ثبت شده
+          {toPersianDigits(comments.length)} نظر ثبت شده
         </span>
       </div>
 
@@ -246,10 +304,9 @@ export default function BlogCommentsSection({
             className="w-full resize-none rounded-xl border border-blue-100 bg-blue-50/30 p-3 text-sm text-gray-700 placeholder:text-gray-400 outline-none transition-all focus:border-blue-300 focus:ring-2 focus:ring-blue-50"
           />
 
-
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11px] text-gray-400">
-              {message.length}/2000
+              {toPersianDigits(message.length)}/{toPersianDigits(2000)}
             </span>
 
             <div className="flex items-center gap-2">
@@ -308,8 +365,7 @@ export default function BlogCommentsSection({
         <div className="flex flex-col gap-4">
           {comments.map((comment) => {
             const currentUserId = Number(user?.id);
-            const isOwner =
-              !!user?.id && Number(comment.userId) === currentUserId;
+            const isOwner = canManageComment(comment);
 
             const isLiked = (comment.likedByUserIds ?? []).includes(
               currentUserId
@@ -334,15 +390,30 @@ export default function BlogCommentsSection({
                         {comment.username}
                       </span>
 
-                      <span className="text-[11px] text-gray-400">
-                        {comment.creationDate}
-                      </span>
+                      <div className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }, (_, index) => (
+                          <IconStar
+                            key={index}
+                            size={15}
+                            className={
+                              index < (comment.rate ?? 0)
+                                ? "text-amber-400 fill-amber-400"
+                                : "text-gray-300"
+                            }
+                          />
+                        ))}
+                      </div>
                     </div>
 
                     {/* Message */}
                     <p className="text-sm text-gray-600 leading-7 mt-2 whitespace-pre-wrap break-words">
                       {comment.message}
                     </p>
+
+                    {/* Date */}
+                    <span className="block text-[11px] text-gray-400 mt-2">
+                      {toPersianDigits(comment.creationDate)}
+                    </span>
 
                     {/* Actions */}
                     <div className="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-blue-100/70">
@@ -376,12 +447,12 @@ export default function BlogCommentsSection({
                         </button>
                       </div>
 
-                      {isOwner && (
+                      {accessToken && isOwner && (
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => handleEdit(comment)}
-                            className="flex items-center gap-1 text-[11px] text-gray-400 hover:text-blue-700 transition-colors"
+                            className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-blue-700 transition-colors"
                           >
                             <IconPencil size={14} />
                             ویرایش
@@ -391,7 +462,7 @@ export default function BlogCommentsSection({
                             type="button"
                             disabled={pendingDeleteId === comment.id}
                             onClick={() => handleDelete(comment.id)}
-                            className="flex items-center gap-1 text-[11px] text-gray-400 hover:text-rose-600 disabled:opacity-50 transition-colors"
+                            className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-rose-600 disabled:opacity-50 transition-colors"
                           >
                             {pendingDeleteId === comment.id ? (
                               <IconLoader2 size={14} className="animate-spin" />
@@ -443,6 +514,20 @@ export default function BlogCommentsSection({
           </p>
         </div>
       )}
+      <ConfirmModal
+        open={deleteTargetId !== null}
+        title="حذف نظر"
+        description="آیا مطمئن هستید که می‌خواهید این نظر را حذف کنید؟ این عملیات قابل بازگشت نیست."
+        confirmLabel="بله، حذف شود"
+        cancelLabel="انصراف"
+        loading={pendingDeleteId !== null}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          if (pendingDeleteId === null) {
+            setDeleteTargetId(null);
+          }
+        }}
+      />
     </section>
   );
 }
