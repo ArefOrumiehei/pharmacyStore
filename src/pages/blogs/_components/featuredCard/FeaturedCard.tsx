@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { IconCalendar, IconClock, IconEye, IconStar } from "@tabler/icons-react";
+import { IconCalendar, IconEye, IconMessage, IconStar } from "@tabler/icons-react";
 import { toPersianDigits } from "smart-persian-tools";
 import { IMAGE_BASE } from "@/apis/apiInstance";
 import type { IArticle } from "@/services/articleServices/articleServices";
@@ -36,7 +36,7 @@ export default function FeaturedCard({ article }: { article: IArticle }) {
                         <span className="flex items-center gap-1"><IconCalendar size={12} />{toPersianDigits(article.publishDate)}</span>
                         <span className="flex items-center gap-1 text-amber-500"><IconStar size={12} />{toPersianDigits(article.avgRateStr || article.avgRate)}</span>
                         <span className="flex items-center gap-1"><IconEye size={12} />{toPersianDigits(article.viewsLabel || article.viewCount)}</span>
-                        <span className="flex items-center gap-1"><IconClock size={12} />{article.commentCountStr || article.commentCount} نظر</span>
+                        <span className="flex items-center gap-1"><IconMessage size={12} />{toPersianDigits(article.commentCountStr || article.commentCount)} نظر</span>
                     </div>
                 </div>
             </div>
